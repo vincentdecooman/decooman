@@ -30,22 +30,22 @@ npm run preview
 
 ## Déploiement sur Cloudflare
 
-Conserver le projet Cloudflare qui dessert déjà `vincent.decooman.ca`. Le dépôt d’origine ne précise pas si le domaine est rattaché à Pages ou à un Worker. Les deux options utilisent le contenu de `dist/`, généré par `npm run build`. Aucune redirection globale vers `index.html` n’est nécessaire.
+Le projet Cloudflare Pages `decooman` dessert `vincent.decooman.ca`. La branche de production est `main`. Astro génère les deux langues et la page 404 dans `dist/`.
 
 ### Pages
 
-Dans la [configuration de compilation de Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/), remplacer les paramètres Angular par les valeurs suivantes.
+[wrangler.jsonc](wrangler.jsonc) définit le dossier de publication de Pages avec [`pages_build_output_dir`](https://developers.cloudflare.com/pages/functions/wrangler-configuration/). La commande de compilation reste définie dans les [paramètres de Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
 | Paramètre | Valeur |
 | --- | --- |
 | Répertoire racine | Racine du dépôt |
 | Commande de compilation | `npm run build` |
-| Répertoire de sortie | `dist` |
-| Version de Node.js | `24.19.0` |
+| Répertoire de sortie | `dist` (dans `wrangler.jsonc`) |
+| Version de Node.js | `24.19.0` (dans `.nvmrc`) |
 
-Pour vérifier localement la sortie après compilation, exécuter `npx wrangler@4 pages dev dist`.
+Pour vérifier localement la sortie après compilation, exécuter `npx wrangler@4 pages dev`. Après chaque envoi sur GitHub, vérifier le contrôle **Cloudflare Pages** du commit.
 
-### Workers
+### Workers (optionnel)
 
 Le fichier [wrangler.workers.jsonc](wrangler.workers.jsonc) sert les [fichiers statiques du Worker](https://developers.cloudflare.com/workers/static-assets/) et la page `404.html`. Il est fourni explicitement à Wrangler pour laisser Pages indépendant de cette configuration.
 
