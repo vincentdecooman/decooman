@@ -1,0 +1,301 @@
+---
+import { Image } from 'astro:assets';
+import screenshot from '../assets/fdc-multiservices.webp';
+import { content, type Language } from '../content';
+interface Props {
+  lang: Language;
+}
+const text = content[Astro.props.lang];
+const { project } = text;
+const url = 'https://fdcmultiservices.ca/';
+const image = {
+  src: screenshot,
+  alt: '',
+  widths: [460, 800, 1100, 1400],
+  sizes: '(max-width:610px) 76vw, (max-width:1560px) 38vw, 580px',
+  quality: 92,
+};
+---
+
+<section class="section" id="projects" aria-labelledby="projects-heading">
+  <h2 class="heading" id="projects-heading">
+    {text.projects}
+  </h2>
+  <a class="tile" href={url} aria-labelledby="project-name view-project">
+    <span class="cover">
+      <span class="art fdc">
+        <Image {...image} />
+      </span>
+    </span>
+    <span class="feature">
+      <span class="kicker">{project.type}</span>
+      <span class="project-name" id="project-name">
+        FDC Multiservices
+      </span>
+      <span class="words">{project.summary}</span>
+      <span id="view-project" class="textlink">
+        {project.open}
+        <svg class="icon" aria-hidden="true">
+          <use href="#vdc-out" />
+        </svg>
+      </span>
+    </span>
+  </a>
+  <dialog aria-labelledby="detail-title">
+    <div>
+      <form method="dialog">
+        <button class="close" aria-label={project.close}>
+          <svg class="icon" aria-hidden="true">
+            <use href="#vdc-cross" />
+          </svg>
+        </button>
+      </form>
+      <div class="cover">
+        <div class="art fdc">
+          <Image {...image} loading="eager" fetchpriority="low" />
+        </div>
+      </div>
+      <div class="pop-body">
+        <h3 id="detail-title">FDC Multiservices</h3>
+        {project.details.map((paragraph) => (
+          <p class="words">{paragraph}</p>
+        ))}
+        <p class="stack">HTML · CSS · JavaScript · Cloudflare</p>
+        <a class="textlink" href={url}>
+          fdcmultiservices.ca{' '}
+          <svg class="icon" aria-hidden="true">
+            <use href="#vdc-out" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </dialog>
+</section>
+<script>
+  const tile = document.querySelector<HTMLAnchorElement>('#projects .tile')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#projects dialog')!;
+  tile.setAttribute('aria-haspopup', 'dialog');
+  tile.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+<style>
+  .heading {
+    margin-bottom: 2.55cqw;
+  }
+  .tile {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 51.5% 1fr;
+    align-items: center;
+    gap: 5.1cqw;
+  }
+  .cover {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1.7;
+    border-radius: var(--radius);
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 0.75s var(--ease);
+    overflow: hidden;
+  }
+  .tile:hover .art {
+    transform: scale(1.04);
+  }
+  .fdc {
+    background: linear-gradient(125deg, #ffdac2 0%, #ffb28b 58%, #ee8567);
+  }
+  .fdc :global(img) {
+    position: relative;
+    max-width: none;
+    width: 80%;
+    height: auto;
+    align-self: start;
+    margin-top: 6.7cqw;
+    border-radius: 1.2cqw;
+    box-shadow:
+      0 4cqw 8cqw #78220938,
+      0 1cqw 3cqw #78220921;
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.45cqw;
+  }
+  .feature .kicker {
+    font-size: clamp(10px, 1.03cqw, 16px);
+    color: var(--copy);
+    letter-spacing: 0.065em;
+  }
+  .feature .kicker::before {
+    content: '';
+    background: var(--signal);
+    width: 1.85em;
+    height: 2px;
+  }
+  .project-name {
+    font: 600 clamp(21px, 3.27cqw, 50px)/1.08 var(--display);
+    letter-spacing: -0.058em;
+  }
+  .feature .words {
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+  .feature .textlink {
+    font: 565 clamp(13px, 1.42cqw, 22px)/1.4 var(--base);
+    letter-spacing: -0.025em;
+    gap: 0.7em;
+  }
+  .feature .textlink::after {
+    transform: scaleX(1);
+    bottom: 7%;
+    height: 2px;
+  }
+  .feature .icon {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform 0.3s var(--ease);
+  }
+  .tile:hover .icon {
+    transform: translate(3px, -3px);
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    border: 0;
+    padding: 0;
+    position: fixed;
+    max-height: 92dvh;
+    width: min(92vw, 570px);
+    background: var(--page);
+    color: var(--ink);
+    border-radius: calc(5px + var(--radius));
+    box-shadow: 0 22px 65px #0002;
+  }
+  dialog::backdrop {
+    background: #11151180;
+    backdrop-filter: blur(6px);
+  }
+  dialog .cover {
+    border-radius: 0;
+    aspect-ratio: 2.55;
+  }
+  dialog .fdc :global(img) {
+    width: 60%;
+    margin-top: 3cqw;
+  }
+  .pop-body {
+    padding: clamp(22px, 3.2cqw, 48px);
+  }
+  .pop-body h3 {
+    font: 620 clamp(27px, 3.3cqw, 51px)/1.12 var(--display);
+    letter-spacing: -0.055em;
+    margin-bottom: 0.45em;
+    max-width: 92%;
+  }
+  .pop-body p {
+    margin-top: 0.8em;
+    text-wrap: pretty;
+  }
+  .pop-body .textlink {
+    font-weight: 560;
+    margin-top: 1em;
+  }
+  .close {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--page);
+    color: var(--ink);
+    z-index: 1;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    box-shadow: 0 2px 12px #12151416;
+  }
+  .close:hover {
+    color: var(--signal);
+  }
+  .pop-body .stack {
+    font: 500 clamp(11px, 1.14cqw, 17px)/1.5 var(--mono);
+    letter-spacing: 0;
+    margin-top: 1.45em;
+    padding-top: 1.15em;
+    border-top: 1px solid var(--rule);
+  }
+  @container vdc (max-width:800px) {
+    .heading {
+      margin-bottom: 3.3cqw;
+    }
+    .tile {
+      grid-template-columns: 49% 1fr;
+      gap: 4.6cqw;
+    }
+    .cover {
+      aspect-ratio: 1.42;
+    }
+    .fdc :global(img) {
+      width: 86%;
+      margin-top: 8.3cqw;
+    }
+    .feature {
+      gap: 1.2cqw;
+    }
+    .feature .words {
+      line-height: 1.5;
+    }
+    .feature .textlink {
+      min-height: 34px;
+    }
+  }
+  @container vdc (max-width:610px) {
+    .heading {
+      margin-bottom: 5.75cqw;
+    }
+    .tile {
+      grid-template-columns: 1fr;
+      gap: 6cqw;
+    }
+    .cover {
+      aspect-ratio: 1.48;
+    }
+    .feature {
+      gap: 3.5cqw;
+    }
+    .feature .words {
+      max-width: 100%;
+      line-height: 1.6;
+    }
+    .feature .textlink {
+      font-size: 14px;
+      min-height: 38px;
+    }
+    .project-name {
+      font-size: clamp(24px, 6.8cqw, 32px);
+    }
+    dialog .cover {
+      aspect-ratio: 1.7;
+    }
+    dialog .fdc :global(img) {
+      width: 82%;
+    }
+  }
+</style>

@@ -1,0 +1,177 @@
+---
+import { content, type Language } from '../content';
+interface Props {
+  lang: Language;
+}
+const copy = content[Astro.props.lang].contact;
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div>
+    <h2 id="contact-title">
+      {copy.title}
+      <span class="signal">{copy.punctuation}</span>
+    </h2>
+    <a class="textlink" href="mailto:vincent@decooman.ca">
+      vincent@decooman.ca{' '}
+      <svg class="icon" aria-hidden="true">
+        <use href="#vdc-out" />
+      </svg>
+    </a>
+  </div>
+  <form
+    class="words fields"
+    action="https://api.web3forms.com/submit"
+    method="POST"
+    data-contact-form
+    data-sending={copy.sending}
+    data-success={copy.success}
+    data-error={copy.error}
+    data-required={copy.required}
+  >
+    <input type="hidden" name="access_key" value="e3484c5a-0c90-4e6c-a069-c8405e8e0ffc" />
+    <label>
+      {copy.name}
+      <input
+        required
+        name="name"
+        type="text"
+        autocomplete="name"
+        maxlength="100"
+        pattern=".*\S.*"
+      />
+    </label>
+    <label>
+      {copy.email}
+      <input required name="email" type="email" autocomplete="email" />
+    </label>
+    <label>
+      Message<textarea name="message" required rows="2" maxlength="3000"></textarea>
+    </label>
+    <div class="actions">
+      <button class="action" type="submit">
+        <span data-submit-label>{copy.send}</span>
+        <svg class="icon" aria-hidden="true">
+          <use href="#vdc-out" />
+        </svg>
+      </button>
+    </div>
+    <p class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const label = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const idleLabel = label.textContent;
+    const textFields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      '[name="name"], [name="message"]'
+    );
+    textFields.forEach((field) => {
+      field.addEventListener('input', () => {
+        field.setCustomValidity(field.value.trim() ? '' : form.dataset.required!);
+      });
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      textFields.forEach((field) =>
+        field.setCustomValidity(field.value.trim() ? '' : form.dataset.required!)
+      );
+      if (!form.reportValidity()) return;
+      const payload = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      label.textContent = form.dataset.sending!;
+      status.textContent = form.dataset.sending!;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...payload, subject: `New message from ${payload.name}` }),
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) throw new Error('Send failed');
+        form.reset();
+        status.textContent = form.dataset.success!;
+      } catch {
+        status.textContent = form.dataset.error!;
+      } finally {
+        button.disabled = false;
+        form.removeAttribute('aria-busy');
+        label.textContent = idleLabel;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 47.5% 45%;
+    gap: 7.5%;
+    padding-block: 4.8cqw;
+  }
+  h2 {
+    font: 630 6.65cqw/0.97 var(--display);
+    letter-spacing: -0.085em;
+    margin-bottom: 2.4cqw;
+  }
+  .textlink {
+    font: 520 clamp(15px, 1.7cqw, 24px)/1 var(--base);
+    letter-spacing: -0.034em;
+  }
+  label {
+    display: block;
+    font-weight: 460;
+  }
+  input:not([type='hidden']),
+  textarea {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid var(--deep-rule);
+    padding: 0.4em 0.05em;
+    margin-bottom: 1.2em;
+    border-radius: 0;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 4.9em;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--signal);
+    box-shadow: 0 1px 0 var(--signal);
+  }
+  .actions {
+    margin-top: 0.5em;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .status {
+    margin-top: 1em;
+    font-size: 0.85em;
+  }
+  .status:empty {
+    display: none;
+  }
+  @container vdc (max-width: 610px) {
+    .contact {
+      grid-template-columns: 1fr;
+      gap: 7.5cqw;
+    }
+    h2 {
+      font-size: 12.5cqw;
+      margin-bottom: 3cqw;
+    }
+    input:not([type='hidden']),
+    textarea {
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import { getImage } from 'astro:assets';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import space from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import portrait from '../assets/vincent.png';
+import { content, languages, profiles, jobs, type Language } from '../content';
+import Symbols from '../components/Symbols.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Project from '../components/Project.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+import '../styles/global.css';
+
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const text = content[lang];
+const { locale, path } = languages[lang];
+const other = languages[lang === 'fr' ? 'en' : 'fr'];
+const canonical = new URL(path, Astro.site);
+const photo = await getImage({ src: portrait, width: 900, format: 'webp', quality: 90 });
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: canonical,
+  name: text.title,
+  description: text.description,
+  inLanguage: locale,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': new URL('/#vincent', Astro.site),
+    name: 'Vincent De Cooman',
+    image: new URL(photo.src, Astro.site),
+    url: Astro.site,
+    jobTitle: text[jobs[0].role],
+    worksFor: { '@type': 'Organization', name: jobs[0].company },
+    homeLocation: { '@type': 'City', name: 'Montréal, Québec, Canada' },
+    knowsAbout: [
+      'React',
+      'C#',
+      '.NET',
+      'Angular',
+      'TypeScript',
+      'Python',
+      'Django',
+      'Java',
+      'Spring Boot',
+    ],
+    sameAs: Object.values(profiles),
+  },
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{text.title}</title>
+    <meta name="description" content={text.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    {Object.values(languages).map((l) => (
+      <link rel="alternate" hreflang={l.locale} href={new URL(l.path, Astro.site)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={Astro.site} />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={text.title} />
+    <meta property="og:description" content={text.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale.replace('-', '_')} />
+    <meta property="og:locale:alternate" content={other.locale.replace('-', '_')} />
+    <meta property="og:image" content={new URL(`/vincent-${lang}.jpg`, Astro.site)} />
+    <meta property="og:image:alt" content={text.title} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {[inter, space].map((font) => (
+      <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {text.skip}
+    </a>
+    <Symbols />
+    <Header lang={lang} />
+    <main id="main">
+      <Hero lang={lang} />
+      <Project lang={lang} />
+      <Experience lang={lang} />
+      <Contact lang={lang} />
+    </main>
+    <footer class="end">
+      <span>© {new Date().getFullYear()} Vincent De Cooman</span>
+      <a class="textlink" href="#hero">
+        {text.top} ↑
+      </a>
+    </footer>
+  </body>
+</html>

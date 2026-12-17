@@ -1,0 +1,258 @@
+---
+import { content, languages, type Language } from '../content';
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const text = content[lang];
+const other = lang === 'fr' ? 'en' : 'fr';
+const alternate = languages[other];
+---
+
+<header class="header">
+  <div class="menurow">
+    <a class="brand" href="#hero" aria-label="Vincent De Cooman">
+      <svg class="logo" viewBox="0 0 100 34" aria-hidden="true">
+        <use href="#vdc-mark" />
+      </svg>
+    </a>
+    <div class="links">
+      <nav class="nav" id="navigation" aria-label="Navigation">
+        <a href="#projects" class="textlink">
+          {text.projects}
+        </a>
+        <a href="#experience" class="textlink">
+          {text.experience}
+        </a>
+        <a href="#contact" class="textlink">
+          Contact
+        </a>
+      </nav>
+      <div class="controls">
+        <a
+          class="language"
+          href={alternate.path}
+          lang={alternate.locale}
+          hreflang={alternate.locale}
+          aria-label={alternate.label}
+        >
+          {other.toUpperCase()}
+        </a>
+        <button class="theme" aria-label={text.theme} aria-pressed="false">
+          <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z" />
+          </svg>
+          <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.4" />
+            <path d="M12 1.4V4m0 16v2.6M1.4 12H4m16 0h2.6M4.5 4.5l1.9 1.9m11.2 11.2 1.9 1.9M4.5 19.5l1.9-1.9M17.6 6.4l1.9-1.9" />
+          </svg>
+        </button>
+        <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 8.5h20M2 15.5h20" />
+          </svg>
+          <svg class="icon" aria-hidden="true">
+            <use href="#vdc-cross" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+  const html = document.documentElement;
+  const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+  theme.setAttribute('aria-pressed', String(html.dataset.theme === 'dark'));
+  theme.addEventListener('click', () => {
+    const dark = html.dataset.theme !== 'dark';
+    html.dataset.theme = dark ? 'dark' : 'light';
+    theme.setAttribute('aria-pressed', String(dark));
+    try {
+      localStorage.setItem('portfolio-theme', html.dataset.theme);
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+
+  const menu = document.querySelector<HTMLButtonElement>('.menu')!;
+  const nav = document.getElementById('navigation')!;
+  function setOpen(open: boolean) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    if (open) nav.querySelector('a')?.focus({ preventScroll: true });
+  }
+  menu.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  document.addEventListener('click', (event) => {
+    if (nav.classList.contains('open') && !menu.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener('focusin', (event) => {
+    if (
+      nav.classList.contains('open') &&
+      event.target instanceof Element &&
+      !event.target.closest('header')
+    )
+      setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+      menu.focus();
+    }
+  });
+
+  const language = document.querySelector<HTMLAnchorElement>('.language')!;
+  const keepAnchor = () => {
+    language.hash = location.hash;
+  };
+  keepAnchor();
+  window.addEventListener('hashchange', keepAnchor);
+</script>
+<style>
+  .header {
+    height: var(--bar);
+    padding: 0 var(--pad);
+    background: var(--page);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .menurow {
+    position: relative;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--deep-rule);
+    font: 530 clamp(12px, 1.29cqw, 19px)/1.3 var(--base);
+    letter-spacing: -0.026em;
+  }
+  .brand {
+    width: clamp(65px, 6.65cqw, 105px);
+    display: block;
+    color: var(--ink);
+  }
+  .logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: currentColor;
+  }
+  .links,
+  .controls,
+  .nav {
+    display: flex;
+    align-items: center;
+  }
+  .links {
+    gap: 4.4cqw;
+  }
+  .nav {
+    gap: 3.45cqw;
+  }
+  .controls {
+    gap: 1.65cqw;
+  }
+  .controls::before {
+    content: '';
+    width: 1px;
+    height: 1.3em;
+    background: var(--deep-rule);
+    margin-right: 0.15cqw;
+  }
+  .controls :is(button, a) {
+    min-width: 27px;
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+    justify-content: center;
+    font-weight: 550;
+  }
+  .controls :is(button, a):hover {
+    color: var(--signal);
+  }
+  .theme .icon {
+    width: clamp(18px, 1.75cqw, 25px);
+    height: clamp(18px, 1.75cqw, 25px);
+  }
+
+  .theme[aria-pressed='true'] .moon,
+  .theme[aria-pressed='false'] .sun,
+  .controls .menu,
+  .menu[aria-expanded='true'] svg:first-child,
+  .menu[aria-expanded='false'] svg:last-child {
+    display: none;
+  }
+  .menu[aria-expanded='true'] {
+    color: var(--signal);
+  }
+  :global(html:not(.js)) .controls button {
+    display: none;
+  }
+  @container vdc (max-width:610px) {
+    .brand {
+      width: 63px;
+    }
+    .controls {
+      gap: 13px;
+      font-size: 14px;
+    }
+    .controls::before {
+      display: none;
+    }
+    .controls .menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+    .controls .menu svg {
+      width: 23px;
+      height: 23px;
+    }
+    .nav {
+      position: absolute;
+      display: none;
+      top: 100%;
+      left: calc(-1 * var(--pad));
+      width: 100cqw;
+      gap: 0;
+      align-items: stretch;
+      flex-direction: column;
+      background: var(--page);
+      padding: 10px var(--pad) 28px;
+      box-shadow: 0 18px 25px #17191710;
+    }
+    .nav.open {
+      display: flex;
+    }
+    :global(html:not(.js)) .nav {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      padding-block: 0;
+    }
+    :global(html:not(.js)) .nav a {
+      font-size: 14px;
+      padding: 0;
+    }
+    :global(html:not(.js)) .header {
+      position: static;
+      margin-bottom: 40px;
+    }
+    .nav a {
+      font: 550 25px/1.3 var(--display);
+      letter-spacing: -0.04em;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule);
+      justify-content: space-between;
+    }
+    .nav a::after {
+      display: none;
+    }
+    .nav a::before {
+      content: '↘';
+      order: 2;
+      font-size: 20px;
+    }
+  }
+</style>

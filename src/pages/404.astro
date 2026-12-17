@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Page introuvable | Vincent De Cooman</title>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">Vincent De Cooman</div>
+      <h1>
+        404<span class="signal">.</span>
+      </h1>
+      <p class="heading">Page introuvable</p>
+      <p class="words" lang="en">
+        Page not found
+      </p>
+      <div class="actions">
+        <a class="action" href="/">
+          Accueil ↗
+        </a>
+        <a class="textlink" href="/en/" lang="en">
+          Home ↗
+        </a>
+      </div>
+    </main>
+  </body>
+</html>
+<style>
+  main {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+  }
+  h1 {
+    font: 700 clamp(100px, 16cqw, 240px)/0.96 var(--display);
+    letter-spacing: -0.075em;
+  }
+</style>
