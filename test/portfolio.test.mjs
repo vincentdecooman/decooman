@@ -33,6 +33,16 @@ for (const [locale, path] of [
       html.match(new RegExp(`<section [^>]*id="${id}"[^>]*>(.*?)</section>`, 's'))[1];
     const projects = section('projects');
     assert.match(projects, /FDC Multiservices/);
+    assert.ok(projects.includes(`href="https://fdcmultiservices.ca${path}"`));
+    assert.match(projects, /Conception et développement|Design and development/);
+    assert.doesNotMatch(projects, /refonte|redesign/i);
+    for (const device of ['desktop', 'mobile']) {
+      const screenshot = projects.match(
+        new RegExp(`src="([^"]*fdc-${locale.slice(0, 2)}-${device}[^"]*\\.webp)"`)
+      )?.[1];
+      assert.ok(screenshot && existsSync('dist' + screenshot), device);
+      assert.ok(projects.includes(`data-view="${device}"`));
+    }
     assert.doesNotMatch(projects, /Altevo|Wabtec|Lucilab|Desjardins/);
     const work = section('experience');
     assert.doesNotMatch(work, /FDC Multiservices/);

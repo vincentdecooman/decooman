@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import portrait from '../assets/vincent.png';
+import portrait from '../assets/vincent.webp';
 import { content, jobs, profiles, type Language } from '../content';
 interface Props {
   lang: Language;
@@ -56,26 +56,25 @@ const text = content[Astro.props.lang];
     </div>
   </div>
   <figure class="portrait">
-    <div class="image">
-      <Picture
-        src={portrait}
-        alt="Vincent De Cooman"
-        formats={['avif']}
-        fallbackFormat="webp"
-        widths={[400, 640, 900, 1200, 1500]}
-        sizes="(max-width:610px) 92vw, (max-width:1560px) 47vw, 730px"
-        quality={90}
-        priority
-      />
-      <svg class="design" viewBox="0 0 360 422" preserveAspectRatio="none" aria-hidden="true">
-        <g stroke="currentColor" opacity=".54" stroke-width=".8" fill="none">
-          {Array.from({ length: 12 }, (_, i) => (
-            <path
-              d={`M${218 + i * 8} -8 C ${288 + i * 6.5} ${23 + i * 2.5} ${253 + i * 6.5} ${100 - i * 4} 376 ${150 - i * 7}`}
-            />
-          ))}
-        </g>
-      </svg>
+    <div class="print">
+      <div class="contours" aria-hidden="true">
+        {[1, 2, 3, 4].map((n) => (
+          <i style={`--n: ${n}`}></i>
+        ))}
+      </div>
+      <div class="image">
+        <Picture
+          src={portrait}
+          alt="Vincent De Cooman"
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[400, 640, 900, 1100]}
+          sizes="(max-width:625px) 88vw, (max-width:1560px) 37vw, 580px"
+          quality={90}
+          draggable="false"
+          priority
+        />
+      </div>
     </div>
     <svg class="flare" viewBox="0 0 100 100" aria-hidden="true">
       <use href="#vdc-burst" />
@@ -96,94 +95,100 @@ const text = content[Astro.props.lang];
   };
   tick();
   setInterval(tick, 1000);
+
+  const portrait = document.querySelector<HTMLElement>('.portrait')!;
+  const print = portrait.querySelector<HTMLElement>('.print')!;
+  const motion = matchMedia(
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+  portrait.addEventListener('pointermove', (event) => {
+    if (!motion.matches || event.pointerType !== 'mouse') return;
+    const rect = portrait.getBoundingClientRect();
+    const x = (2 * (event.clientX - rect.left)) / rect.width - 1;
+    const y = (2 * (event.clientY - rect.top)) / rect.height - 1;
+    print.style.setProperty('--x', String(x));
+    print.style.setProperty('--y', String(y));
+  });
+  function resetTilt() {
+    print.style.removeProperty('--x');
+    print.style.removeProperty('--y');
+  }
+  portrait.addEventListener('pointerleave', resetTilt);
+  motion.addEventListener('change', resetTilt);
 </script>
 <style>
   .hero {
     display: grid;
-    grid-template-columns: 56% 40.5%;
+    grid-template-columns: 56% 40.8%;
     justify-content: space-between;
     align-items: center;
-    padding: 4.65cqw 0 5.1cqw;
+    padding: 5.5cqw 0 6.35cqw;
   }
   .info {
     min-width: 0;
   }
   .globe {
     color: var(--signal);
-    width: clamp(18px, 1.8cqw, 28px);
-    height: clamp(18px, 1.8cqw, 28px);
+    width: 1.66em;
+    height: 1.66em;
     stroke-width: 1.6;
   }
   .kicker time {
     color: var(--copy);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.015em;
+    letter-spacing: 0.02em;
   }
   .kicker time:not(:empty)::before {
     content: '';
     display: inline-block;
     height: 1px;
-    width: 2.25em;
+    width: 2.45em;
     background: var(--deep-rule);
     margin-right: 0.85em;
     vertical-align: middle;
   }
   h1.title {
-    margin: 2.15cqw 0 2.12cqw -0.044em;
-    font: 700 9.18cqw/0.93 var(--display);
-    letter-spacing: -0.064em;
-    word-spacing: 0.028em;
+    margin: 2.14cqw 0 2.36cqw -0.047em;
+    font: 700 9.22cqw/0.931 var(--display);
+    letter-spacing: -0.065em;
+    word-spacing: 0.018em;
     white-space: nowrap;
     font-feature-settings: 'ss01' 0;
   }
   .title span {
     display: block;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .title span {
-      animation: rise 0.55s var(--ease) both;
-    }
-    .title span + span {
-      animation-delay: 0.08s;
-    }
-    @keyframes rise {
-      from {
-        transform: translateY(0.1em);
-      }
-    }
-  }
   .title .stop {
     display: inline-block;
-    width: 0.147em;
-    height: 0.147em;
+    width: 0.144em;
+    height: 0.144em;
     border-radius: 50%;
     background: var(--signal);
-    margin-left: 0.052em;
+    margin-left: 0.05em;
   }
   .role {
-    font: 580 clamp(16px, 2.08cqw, 33px)/1.25 var(--base);
-    letter-spacing: -0.045em;
+    font: 585 clamp(16px, 2.08cqw, 32px)/1.26 var(--base);
+    letter-spacing: -0.044em;
   }
   .intro {
-    font: 410 clamp(12.5px, 1.455cqw, 21.5px)/1.56 var(--base);
+    font: 410 clamp(13px, 1.46cqw, 22px)/1.55 var(--base);
     letter-spacing: -0.018em;
     color: var(--copy);
-    max-width: 38cqw;
+    max-width: 37cqw;
     text-wrap: pretty;
-    margin-top: 1.05cqw;
+    margin-top: 0.96cqw;
   }
   .intro strong {
-    font-weight: 600;
+    font-weight: 605;
     color: var(--ink);
   }
   .round {
     border: 1px solid var(--deep-rule);
     width: var(--bh);
-    flex-shrink: 0;
   }
   .round:hover {
     border-color: var(--ink);
-    transform: translateY(-3px);
+    background-color: var(--shade);
   }
   .round svg {
     height: 45%;
@@ -192,105 +197,152 @@ const text = content[Astro.props.lang];
   }
   .portrait {
     position: relative;
-    width: 100%;
-    aspect-ratio: 0.854;
-    align-self: center;
+    aspect-ratio: 0.856;
+    margin-right: 1.2cqw;
+    perspective: 950px;
   }
-  .image {
-    height: 100%;
-    width: 100%;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: #5f7e6d;
-  }
-  .image :global(img) {
+  .print {
+    --x: 0;
+    --y: 0;
     position: absolute;
     inset: 0;
+    transform: rotate(1.65deg) rotateY(calc(5deg * var(--x))) rotateX(calc(-4deg * var(--y)));
+    transition: transform 0.65s var(--ease);
+    transform-style: preserve-3d;
+  }
+  .image,
+  .contours {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius) 28% var(--radius) var(--radius);
+  }
+  .image {
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--shade);
+  }
+  .image :global(img) {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
-    object-position: 50% 37%;
-    transform: scale(1.105);
-    transform-origin: center 55%;
-    transition: transform 0.8s var(--ease);
+    object-position: 50% 6%;
+    transform: scale(1.036) translate(calc(-1.35% * var(--x)), calc(-1.55% * var(--y)));
+    transition: transform 0.65s var(--ease);
   }
-  .portrait:hover .image :global(img) {
-    transform: scale(1.135);
-  }
-  .design {
+  .contours i {
     position: absolute;
     inset: 0;
-    pointer-events: none;
-    width: 100%;
-    height: 100%;
-    color: #f3f1d8;
+    border: 1px solid light-dark(#ff5927, #ff7546);
+    border-radius: inherit;
+    transform: translate(calc(var(--n) * 0.5cqw), calc(var(--n) * -0.5cqw));
+    opacity: calc(1.07 - var(--n) * 0.17);
+    transition: transform 0.55s var(--ease);
+    clip-path: inset(-2px -2px 34% 25%);
   }
   .flare {
     position: absolute;
-    width: 27.5%;
-    height: auto;
-    left: -12.4%;
-    bottom: 6.6%;
+    width: 27%;
+    left: -13%;
+    bottom: 7%;
     color: var(--signal);
     transform: rotate(-13deg);
-    transition: transform 0.9s var(--ease);
+    transition: transform 0.85s var(--ease);
     pointer-events: none;
   }
-  .portrait:hover .flare {
-    transform: rotate(32deg);
-  }
-  @container vdc (max-width:800px) {
-    .hero {
-      grid-template-columns: 56.5% 40.5%;
-      padding: 5.3cqw 0 5.6cqw;
+  @media (prefers-reduced-motion: no-preference) {
+    .kicker,
+    .title span,
+    .role,
+    .intro,
+    .actions {
+      animation: rise 0.59s var(--ease) backwards;
     }
-    .intro {
-      max-width: 43cqw;
+    .title span:first-child {
+      animation-delay: 0.065s;
     }
-    .portrait {
-      aspect-ratio: 0.79;
-    }
-  }
-  @container vdc (max-width:610px) {
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 8.35cqw 0;
-    }
-    h1.title {
-      font-size: 16.25cqw;
-      margin: 5cqw 0 5.6cqw -0.045em;
+    .title span + span {
+      animation-delay: 0.13s;
     }
     .role {
-      font-size: clamp(17px, 5.25cqw, 27px);
+      animation-delay: 0.19s;
     }
     .intro {
-      max-width: 100%;
-      font-size: clamp(14px, 3.85cqw, 19px);
-      line-height: 1.52;
-      margin-top: 2.5cqw;
+      animation-delay: 0.24s;
+    }
+    .actions {
+      animation-delay: 0.29s;
     }
     .portrait {
-      margin-top: 9cqw;
-      aspect-ratio: 1.15;
-    }
-    .image :global(img) {
-      transform: scale(1.035);
-      object-position: 50% 38%;
-    }
-    .portrait:hover .image :global(img) {
-      transform: scale(1.06);
+      animation: print-in 0.78s var(--ease) 0.055s backwards;
     }
     .flare {
-      left: auto;
-      right: -4.6%;
-      bottom: auto;
-      top: -8%;
-      width: 21%;
+      animation: bloom 0.66s var(--ease) 0.27s backwards;
+    }
+    @keyframes print-in {
+      from {
+        transform: translateY(12px) rotate(-2deg) scale(0.985);
+        opacity: 0;
+      }
+    }
+    @keyframes bloom {
+      from {
+        transform: scale(0.32) rotate(-85deg);
+        opacity: 0;
+      }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .round:hover {
+      transform: translateY(-3px);
+    }
+    .portrait:hover .flare {
+      transform: rotate(31deg) scale(1.055);
+    }
+    .portrait:hover .contours i {
+      transform: translate(calc(var(--n) * 0.61cqw), calc(var(--n) * -0.6cqw));
+    }
+  }
+  @container vdc (max-width:850px) {
+    .hero {
+      padding: 5.2cqw 0 6.2cqw;
+    }
+    .intro {
+      max-width: 44cqw;
+    }
+  }
+  @container vdc (max-width:625px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 10cqw;
+      padding-block: 8.6cqw 9.4cqw;
+    }
+    h1.title {
+      font-size: 16.27cqw;
+      margin: 5.35cqw 0 5.3cqw -0.045em;
+    }
+    .role {
+      font-size: clamp(17px, 5.28cqw, 28px);
+    }
+    .intro {
+      max-width: none;
+      font-size: clamp(14px, 3.83cqw, 19px);
+      margin-top: 2.45cqw;
+    }
+    .portrait {
+      aspect-ratio: 1.12;
+      margin-inline: 1cqw 2.2cqw;
+    }
+    .image :global(img) {
+      object-position: 50% 4%;
+    }
+    .flare {
+      width: 21.5%;
+      left: -5.5%;
+      bottom: 6%;
+    }
+    .contours i {
+      transform: translate(calc(var(--n) * 0.96cqw), calc(var(--n) * -0.96cqw));
     }
   }
 </style>

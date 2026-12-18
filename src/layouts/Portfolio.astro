@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import space from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
-import portrait from '../assets/vincent.png';
+import portrait from '../assets/vincent.webp';
 import { content, languages, profiles, jobs, type Language } from '../content';
 import Symbols from '../components/Symbols.astro';
 import Header from '../components/Header.astro';
@@ -105,9 +105,28 @@ const person = {
     </main>
     <footer class="end">
       <span>© {new Date().getFullYear()} Vincent De Cooman</span>
-      <a class="textlink" href="#hero">
-        {text.top} ↑
+      <a href="#hero">
+        {text.top}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21V3M5 10l7-7 7 7" />
+        </svg>
       </a>
     </footer>
+
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const reveal = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('reveal');
+              reveal.unobserve(entry.target);
+            }
+          },
+          { threshold: 0.065 }
+        );
+        document.querySelectorAll('main .section').forEach((section) => reveal.observe(section));
+      }
+    </script>
   </body>
 </html>

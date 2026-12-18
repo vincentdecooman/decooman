@@ -1,39 +1,59 @@
 ---
-import { Image } from 'astro:assets';
-import screenshot from '../assets/fdc-multiservices.webp';
+import frDesktop from '../assets/fdc-fr-desktop.webp';
+import frMobile from '../assets/fdc-fr-mobile.webp';
+import enDesktop from '../assets/fdc-en-desktop.webp';
+import enMobile from '../assets/fdc-en-mobile.webp';
 import { content, type Language } from '../content';
 interface Props {
   lang: Language;
 }
-const text = content[Astro.props.lang];
+const { lang } = Astro.props;
+const text = content[lang];
 const { project } = text;
-const url = 'https://fdcmultiservices.ca/';
-const image = {
-  src: screenshot,
-  alt: '',
-  widths: [460, 800, 1100, 1400],
-  sizes: '(max-width:610px) 76vw, (max-width:1560px) 38vw, 580px',
-  quality: 92,
-};
+const desktop = lang === 'fr' ? frDesktop : enDesktop;
+const mobile = lang === 'fr' ? frMobile : enMobile;
+const url = `https://fdcmultiservices.ca/${lang === 'en' ? 'en/' : ''}`;
 ---
 
 <section class="section" id="projects" aria-labelledby="projects-heading">
-  <h2 class="heading" id="projects-heading">
-    {text.projects}
-  </h2>
-  <a class="tile" href={url} aria-labelledby="project-name view-project">
-    <span class="cover">
-      <span class="art fdc">
-        <Image {...image} />
+  <h2 class="heading" id="projects-heading">{text.projects}</h2>
+  <a
+    href={url}
+    class="project"
+    aria-controls="project-case"
+    aria-labelledby="project-name view-project"
+  >
+    <span class="scene" aria-hidden="true">
+      <span class="desktop">
+        <img
+          src={desktop.src}
+          width={desktop.width}
+          height={desktop.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+        />
+      </span>
+      <span class="handset">
+        <img
+          src={mobile.src}
+          width={mobile.width}
+          height={mobile.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+        />
       </span>
     </span>
     <span class="feature">
-      <span class="kicker">{project.type}</span>
-      <span class="project-name" id="project-name">
+      <span class="kicker label">{project.type}</span>
+      <span class="pr-name" id="project-name">
         FDC Multiservices
       </span>
       <span class="words">{project.summary}</span>
-      <span id="view-project" class="textlink">
+      <span class="textlink" id="view-project">
         {project.open}
         <svg class="icon" aria-hidden="true">
           <use href="#vdc-out" />
@@ -41,28 +61,67 @@ const image = {
       </span>
     </span>
   </a>
-  <dialog aria-labelledby="detail-title">
-    <div>
-      <form method="dialog">
-        <button class="close" aria-label={project.close}>
-          <svg class="icon" aria-hidden="true">
-            <use href="#vdc-cross" />
-          </svg>
-        </button>
-      </form>
-      <div class="cover">
-        <div class="art fdc">
-          <Image {...image} loading="eager" fetchpriority="low" />
+  <dialog id="project-case" class="case" aria-labelledby="detail-title">
+    <div class="casebar">
+      <h2 id="detail-title" class="ctitle">
+        FDC Multiservices<span class="signal">.</span>
+      </h2>
+      <button type="button" class="closecase" aria-label={project.close} autofocus>
+        <svg class="icon" aria-hidden="true">
+          <use href="#vdc-cross" />
+        </svg>
+      </button>
+    </div>
+    <div class="casegrid">
+      <div class="stage" data-device="desktop">
+        <div class="chooser" role="group" aria-label={project.preview}>
+          <button type="button" data-view="desktop" aria-pressed="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.3" y="3.5" width="19.4" height="13.5" rx="2" />
+              <path d="M12 17v4m-4 0h8" />
+            </svg>
+            {project.desktop}
+          </button>
+          <button type="button" data-view="mobile" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5.5" y="1.7" width="13" height="20.6" rx="2.8" />
+              <path d="M11 19h2" />
+            </svg>
+            Mobile
+          </button>
+        </div>
+        <div class="screens">
+          <figure class="pc" aria-hidden="false">
+            <img
+              src={desktop.src}
+              width={desktop.width}
+              height={desktop.height}
+              alt={project.desktopAlt}
+              fetchpriority="low"
+              decoding="async"
+            />
+          </figure>
+          <figure class="cell" aria-hidden="true">
+            <img
+              src={mobile.src}
+              width={mobile.width}
+              height={mobile.height}
+              alt={project.mobileAlt}
+              fetchpriority="low"
+              decoding="async"
+            />
+          </figure>
         </div>
       </div>
-      <div class="pop-body">
-        <h3 id="detail-title">FDC Multiservices</h3>
+      <div class="brief">
+        <div class="kicker label">{project.label}</div>
+        <h3>{project.heading}</h3>
         {project.details.map((paragraph) => (
           <p class="words">{paragraph}</p>
         ))}
-        <p class="stack">HTML · CSS · JavaScript · Cloudflare</p>
-        <a class="textlink" href={url}>
-          fdcmultiservices.ca{' '}
+        <p class="tech">Astro · TypeScript · Cloudflare Workers</p>
+        <a class="textlink fdc-link" href={url}>
+          fdcmultiservices.ca
           <svg class="icon" aria-hidden="true">
             <use href="#vdc-out" />
           </svg>
@@ -72,230 +131,467 @@ const image = {
   </dialog>
 </section>
 <script>
-  const tile = document.querySelector<HTMLAnchorElement>('#projects .tile')!;
-  const dialog = document.querySelector<HTMLDialogElement>('#projects dialog')!;
-  tile.setAttribute('aria-haspopup', 'dialog');
-  tile.addEventListener('click', (event) => {
+  const project = document.querySelector<HTMLAnchorElement>('#projects .project')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#project-case')!;
+  const dismiss = dialog.querySelector<HTMLButtonElement>('.closecase')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let closing = false;
+  project.setAttribute('aria-haspopup', 'dialog');
+  project.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    const source = project.querySelector('.scene')!.getBoundingClientRect();
     dialog.showModal();
+    dialog.scrollTop = 0;
+    if (reducedMotion.matches) return;
+    const destination = dialog.getBoundingClientRect();
+    dialog.animate(
+      [
+        {
+          transformOrigin: '0 0',
+          transform: `translate(${source.left - destination.left}px, ${source.top - destination.top}px) scale(${source.width / destination.width}, ${source.height / destination.height})`,
+          opacity: 0.55,
+        },
+        { transformOrigin: '0 0', transform: 'none', opacity: 1 },
+      ],
+      { duration: 430, easing: 'cubic-bezier(.2,.78,.17,1)' }
+    );
+    dialog.querySelector('.brief')!.animate(
+      [
+        { opacity: 0, transform: 'translateY(9px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { delay: 120, duration: 270, fill: 'backwards' }
+    );
+  });
+  async function closeCase() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    if (!reducedMotion.matches) {
+      dialog.getAnimations().forEach((animation) => animation.cancel());
+      await dialog
+        .animate(
+          [
+            { transform: 'none', opacity: 1 },
+            { transform: 'translateY(8px) scale(.964)', opacity: 0 },
+          ],
+          { duration: 205, easing: 'ease' }
+        )
+        .finished.catch(() => {});
+    }
+    dialog.close();
+    closing = false;
+    project.focus({ preventScroll: true });
+  }
+  dismiss.addEventListener('click', closeCase);
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeCase();
   });
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom
+    )
+      closeCase();
+  });
+  const choices = dialog.querySelectorAll<HTMLButtonElement>('[data-view]');
+  choices.forEach((button) => {
+    button.addEventListener('click', () => {
+      const device = button.dataset.view!;
+      dialog.querySelector<HTMLElement>('.stage')!.dataset.device = device;
+      choices.forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+      dialog.querySelector('.pc')!.setAttribute('aria-hidden', String(device !== 'desktop'));
+      dialog.querySelector('.cell')!.setAttribute('aria-hidden', String(device !== 'mobile'));
+    });
   });
 </script>
 <style>
-  .heading {
-    margin-bottom: 2.55cqw;
+  :global(html:has(#project-case[open])) {
+    overflow: hidden;
   }
-  .tile {
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .heading {
+    margin-bottom: 2.76cqw;
+  }
+  .label {
+    color: var(--copy);
+    font-size: clamp(10px, 1.04cqw, 15px);
+  }
+  .label::before {
+    content: '';
+    width: 1.9em;
+    height: 2px;
+    background: var(--signal);
+  }
+  .textlink {
+    font-size: clamp(14px, 1.4cqw, 21px);
+  }
+  .feature .textlink {
+    margin-top: 0.35cqw;
+  }
+  .case {
+    border: 0;
+    padding: 0;
+    margin: auto;
+    width: min(93.8vw, 1464px);
+    max-width: none;
+    max-height: 92dvh;
+    color: var(--ink);
+  }
+  .case::backdrop {
+    background: #12171270;
+    backdrop-filter: blur(9px);
+  }
+  .project {
     width: 100%;
     display: grid;
-    grid-template-columns: 51.5% 1fr;
     align-items: center;
-    gap: 5.1cqw;
+    grid-template-columns: 53.8% 1fr;
+    gap: 5cqw;
   }
-  .cover {
+  .scene {
     position: relative;
     display: block;
-    overflow: hidden;
-    aspect-ratio: 1.7;
-    border-radius: var(--radius);
     isolation: isolate;
-    container-type: inline-size;
+    aspect-ratio: 1.545;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--scene);
+    background-image: linear-gradient(
+      120deg,
+      light-dark(#f3e4d6, #58433a),
+      light-dark(#f0c7b0, #382b27)
+    );
+    container: stage / inline-size;
   }
-  .art {
+  .scene:before,
+  .stage:before {
+    content: '';
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    transition: transform 0.75s var(--ease);
-    overflow: hidden;
+    background: repeating-radial-gradient(
+      ellipse at 91% 55%,
+      transparent 0 calc(2.65cqw - 1.4px),
+      light-dark(#fff6, #ffceba26) calc(2.65cqw - 0.7px),
+      transparent 2.65cqw
+    );
+    mask-image: linear-gradient(240deg, #000, transparent 55%);
+    pointer-events: none;
   }
-  .tile:hover .art {
-    transform: scale(1.04);
-  }
-  .fdc {
-    background: linear-gradient(125deg, #ffdac2 0%, #ffb28b 58%, #ee8567);
-  }
-  .fdc :global(img) {
-    position: relative;
-    max-width: none;
-    width: 80%;
-    height: auto;
-    align-self: start;
-    margin-top: 6.7cqw;
-    border-radius: 1.2cqw;
+  .desktop,
+  .handset {
+    display: block;
     box-shadow:
-      0 4cqw 8cqw #78220938,
-      0 1cqw 3cqw #78220921;
+      0 1px 3px #331b1226,
+      0 2.2cqw 5.4cqw -1.5cqw #4d281c55;
+    overflow: hidden;
+    transform-origin: center bottom;
+    transition: transform 0.63s var(--ease);
+  }
+  .scene .desktop {
+    position: absolute;
+    top: 8.5%;
+    left: 6.3%;
+    width: 81.4%;
+    border-radius: 1.5cqw;
+    transform: rotate(-1.5deg);
+  }
+  .scene .handset {
+    position: absolute;
+    right: 4.5%;
+    width: 21.4%;
+    bottom: 7.5%;
+    transform: rotate(3.5deg);
+    border: 0.61cqw solid #232421;
+    border-radius: 3.55cqw;
+    background: #232421;
   }
   .feature {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.45cqw;
+    gap: 1.35cqw;
   }
-  .feature .kicker {
-    font-size: clamp(10px, 1.03cqw, 16px);
-    color: var(--copy);
-    letter-spacing: 0.065em;
-  }
-  .feature .kicker::before {
-    content: '';
-    background: var(--signal);
-    width: 1.85em;
-    height: 2px;
-  }
-  .project-name {
-    font: 600 clamp(21px, 3.27cqw, 50px)/1.08 var(--display);
-    letter-spacing: -0.058em;
+  .pr-name {
+    font: 615 3.24cqw/1.07 var(--display);
+    letter-spacing: -0.063em;
   }
   .feature .words {
-    max-width: 34ch;
-    text-wrap: pretty;
+    max-width: 39ch;
   }
-  .feature .textlink {
-    font: 565 clamp(13px, 1.42cqw, 22px)/1.4 var(--base);
-    letter-spacing: -0.025em;
-    gap: 0.7em;
-  }
-  .feature .textlink::after {
-    transform: scaleX(1);
-    bottom: 7%;
-    height: 2px;
-  }
-  .feature .icon {
-    width: 1.1em;
-    height: 1.1em;
-    transition: transform 0.3s var(--ease);
-  }
-  .tile:hover .icon {
-    transform: translate(3px, -3px);
-  }
-
-  :global(html:has(dialog[open])) {
-    overflow: hidden;
-  }
-  dialog {
-    border: 0;
-    padding: 0;
-    position: fixed;
-    max-height: 92dvh;
-    width: min(92vw, 570px);
+  .case {
     background: var(--page);
-    color: var(--ink);
-    border-radius: calc(5px + var(--radius));
-    box-shadow: 0 22px 65px #0002;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    border-radius: calc(var(--radius) + 5px);
+    box-shadow: 0 20px 90px #11151125;
+    position: fixed;
+    isolation: isolate;
   }
-  dialog::backdrop {
-    background: #11151180;
-    backdrop-filter: blur(6px);
+  .casebar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1.35cqw 2.3cqw;
+    border-bottom: 1px solid var(--rule);
+    background: var(--page);
   }
-  dialog .cover {
-    border-radius: 0;
-    aspect-ratio: 2.55;
+  .ctitle {
+    font: 610 clamp(23px, 3.15cqw, 50px)/1.1 var(--display);
+    letter-spacing: -0.056em;
   }
-  dialog .fdc :global(img) {
-    width: 60%;
-    margin-top: 3cqw;
-  }
-  .pop-body {
-    padding: clamp(22px, 3.2cqw, 48px);
-  }
-  .pop-body h3 {
-    font: 620 clamp(27px, 3.3cqw, 51px)/1.12 var(--display);
-    letter-spacing: -0.055em;
-    margin-bottom: 0.45em;
-    max-width: 92%;
-  }
-  .pop-body p {
-    margin-top: 0.8em;
-    text-wrap: pretty;
-  }
-  .pop-body .textlink {
-    font-weight: 560;
-    margin-top: 1em;
-  }
-  .close {
-    width: 36px;
-    height: 36px;
+  .closecase {
+    width: clamp(44px, 4.5cqw, 64px);
+    aspect-ratio: 1;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: var(--page);
-    color: var(--ink);
-    z-index: 1;
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    box-shadow: 0 2px 12px #12151416;
+    background: var(--shade);
+    border-radius: 100%;
+    flex: none;
   }
-  .close:hover {
+  .closecase .icon {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  .casegrid {
+    display: grid;
+    grid-template-columns: 63% 1fr;
+  }
+  .stage {
+    background: linear-gradient(145deg, light-dark(#f3ddc9, #58433a), light-dark(#eec2ac, #362821));
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    grid-template-rows: auto 1fr;
+    gap: 2cqw;
+    padding: 2.4cqw;
+    position: relative;
+    isolation: isolate;
+  }
+  .chooser {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 4px;
+    gap: 3px;
+    background: var(--page);
+    border-radius: 100px;
+  }
+  .chooser button {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0.6em 1.24em;
+    border-radius: 100px;
+    font: 540 clamp(12px, 1.21cqw, 17px)/1.1 var(--base);
+    letter-spacing: -0.025em;
+  }
+  .chooser [aria-pressed='true'] {
+    color: var(--page);
+    background: var(--ink);
+  }
+  .screens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 40cqw;
+    display: grid;
+    place-items: center;
+  }
+  .screens figure {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    overflow: hidden;
+    transition:
+      opacity 0.28s ease,
+      transform 0.47s var(--ease);
+    box-shadow:
+      0 6px 26px #301e1533,
+      0 1px 4px #47323022;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .screens .pc {
+    width: 100%;
+    aspect-ratio: 1.5;
+    border-radius: 0.85cqw;
+  }
+  .screens .cell {
+    box-sizing: content-box;
+    height: calc(100% - 8px);
+    aspect-ratio: 700/1515;
+    border: 4px solid #212321;
+    border-radius: 2.5cqw;
+    background: #212321;
+  }
+  .screens [aria-hidden='true'] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -46%) scale(0.89);
+  }
+  .screens [aria-hidden='false'] {
+    z-index: 1;
+  }
+  .brief {
+    align-self: center;
+    padding: 3.25cqw 2.55cqw;
+  }
+  .brief h3 {
+    font: 580 clamp(24px, 2.54cqw, 40px)/1.1 var(--display);
+    letter-spacing: -0.053em;
+    margin-top: 1.5cqw;
+    text-wrap: balance;
+  }
+  .brief .words {
+    margin-top: 1.4cqw;
+  }
+  .tech {
+    border-top: 1px solid var(--rule);
+    margin-top: 2.35cqw;
+    padding-top: 1.6cqw;
+    font: 480 clamp(11px, 1.04cqw, 16px)/1.6 var(--mono);
+    letter-spacing: -0.022em;
+  }
+  .brief .textlink {
+    margin-top: 1.45cqw;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project:hover .desktop {
+      transform: translate(-1%, -3.8%) rotate(-2.25deg);
+    }
+    .project:hover .handset {
+      transform: translate(2%, -6%) rotate(1deg);
+    }
+    .project:hover .textlink .icon {
+      transform: translate(3px, -3px);
+    }
+    .project:hover .textlink::after {
+      transform: scaleX(0.44);
+    }
+  }
+  .closecase:hover {
     color: var(--signal);
   }
-  .pop-body .stack {
-    font: 500 clamp(11px, 1.14cqw, 17px)/1.5 var(--mono);
-    letter-spacing: 0;
-    margin-top: 1.45em;
-    padding-top: 1.15em;
-    border-top: 1px solid var(--rule);
-  }
-  @container vdc (max-width:800px) {
-    .heading {
-      margin-bottom: 3.3cqw;
+  @container vdc (max-width:850px) {
+    .casegrid {
+      grid-template-columns: 57% 1fr;
     }
-    .tile {
+    .screens .cell {
+      border-radius: 22px;
+    }
+    .scene {
+      aspect-ratio: 1.36;
+    }
+    .scene .desktop {
+      top: 13%;
+    }
+    .scene .handset {
+      width: 23%;
+    }
+    .project {
       grid-template-columns: 49% 1fr;
-      gap: 4.6cqw;
+      gap: 4.5cqw;
     }
-    .cover {
-      aspect-ratio: 1.42;
-    }
-    .fdc :global(img) {
-      width: 86%;
-      margin-top: 8.3cqw;
-    }
-    .feature {
-      gap: 1.2cqw;
-    }
-    .feature .words {
-      line-height: 1.5;
-    }
-    .feature .textlink {
-      min-height: 34px;
+    .pr-name {
+      font-size: 3.75cqw;
     }
   }
-  @container vdc (max-width:610px) {
+  @container vdc (max-width:625px) {
     .heading {
-      margin-bottom: 5.75cqw;
+      margin-bottom: 6.1cqw;
     }
-    .tile {
+    .project {
       grid-template-columns: 1fr;
-      gap: 6cqw;
+      gap: 7cqw;
     }
-    .cover {
+    .scene {
       aspect-ratio: 1.48;
     }
+    .scene .desktop {
+      top: 9.6%;
+    }
+    .scene .handset {
+      width: 22%;
+      right: 4.6%;
+    }
     .feature {
-      gap: 3.5cqw;
+      gap: 3.2cqw;
+    }
+    .pr-name {
+      font-size: clamp(26px, 7.5cqw, 40px);
     }
     .feature .words {
-      max-width: 100%;
-      line-height: 1.6;
+      max-width: 48ch;
     }
-    .feature .textlink {
-      font-size: 14px;
-      min-height: 38px;
+    .casebar {
+      padding: 9px 3.6cqw 9px 5.5cqw;
     }
-    .project-name {
-      font-size: clamp(24px, 6.8cqw, 32px);
+    .casegrid {
+      display: block;
     }
-    dialog .cover {
-      aspect-ratio: 1.7;
+    .stage {
+      padding: 4cqw 5.2cqw 5cqw;
+      gap: 4cqw;
     }
-    dialog .fdc :global(img) {
-      width: 82%;
+    .chooser button {
+      min-height: 42px;
+      font-size: 12px;
+    }
+    .screens {
+      min-height: 57cqw;
+      height: 57cqw;
+      transition: height 0.36s var(--ease);
+    }
+    .screens .cell {
+      height: calc(100% - 6px);
+      border-width: 3px;
+      border-radius: 4cqw;
+    }
+    .screens .pc {
+      border-radius: 1.8cqw;
+    }
+    .stage[data-device='mobile'] .screens {
+      height: min(103cqw, 465px);
+    }
+    .brief {
+      padding: 6cqw;
+    }
+    .brief h3 {
+      font-size: clamp(24px, 6.4cqw, 32px);
+      margin-top: 3.4cqw;
+    }
+    .brief .words {
+      margin-top: 3.3cqw;
+    }
+    .tech {
+      margin-top: 5cqw;
+      padding-top: 4.1cqw;
+      font-size: 12px;
+    }
+    .brief .textlink {
+      margin-top: 3.5cqw;
+    }
+  }
+  @container vdc (max-width:355px) {
+    .ctitle {
+      font-size: 21px;
     }
   }
 </style>
